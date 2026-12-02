@@ -1,0 +1,55 @@
+==================================================
+SLIP 8 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create two files called file1.txt and file2.txt in HDFS.
+hdfs dfs -touchz /file1.txt
+hdfs dfs -touchz /file2.txt
+
+b. Concatenate file1.txt and file2.txt into a new file called aggregated.txt.
+hdfs dfs -cat /file1.txt /file2.txt | hdfs dfs -put - /aggregated.txt
+
+c. Verify the contents of aggregated.txt.
+hdfs dfs -cat /aggregated.txt
+
+d. Copy the file from local drive to Hadoop.
+hdfs dfs -put localfile.txt /
+
+
+2. Consider the Movie Data set. Write a Map Reduce program to find average rating per user.
+from mrjob.job import MRJob
+
+class MRAverageRating(MRJob):
+    def mapper(self, _, line):
+        userId, movieId, rating, timestamp = line.split('\t')
+        yield userId, float(rating)
+
+    def reducer(self, userId, ratings):
+        ratings = list(ratings)
+        avg = sum(ratings) / len(ratings)
+        yield userId, avg
+
+if __name__ == '__main__':
+    MRAverageRating.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name StudDetail.
+CREATE DATABASE StudDetail;
+
+2. Use the above created database.
+USE StudDetail;
+
+3. Create table Student with the fields (Student_id, age, class, Subject_opted, marks) where fields are terminated by ','.
+CREATE TABLE Student(Student_id INT, age INT, class STRING, Subject_opted STRING, marks INT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+
+4. Load data from local storage in the path '/home/user/data/stud_marks'.
+LOAD DATA LOCAL INPATH '/home/user/data/stud_marks' INTO TABLE Student;
+
+5. Find the total number of students per class.
+SELECT class, COUNT(*) FROM Student GROUP BY class;
+
+6. Find subject wise maximum marks.
+SELECT Subject_opted, MAX(marks) FROM Student GROUP BY Subject_opted;
